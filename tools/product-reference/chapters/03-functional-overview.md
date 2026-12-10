@@ -1,13 +1,23 @@
 ## **3 Functional Overview**
 
-### **3.1 Functional Signal Path**
+### **3.1 Functional Block Diagram**
 
 The UE0168 has three functional blocks: the S2 switch circuit, the PY32F003 controller (IC1), and the shared I2C connections. Pressing S2 closes the switch to ground. Releasing S2 lets the 10 kΩ pull-up R9 return the `SIGNAL` net toward `VCC`. The 100 nF capacitor C4 filters the node before the signal reaches either readout path.
 
-| Readout path | Signal flow |
-|---|---|
-| Direct digital | S2 → `SIGNAL` → J2 `SIG` → host GPIO input |
-| I2C | S2 → `SIGNAL` → closed JP1 → IC1 PA2 digital input → firmware debounce → DDP response on the I2C bus |
+```text
+S2 + R9/C4 ── SIGNAL ──┬── J2 SIG ────────────── Host GPIO
+                       │
+                       └── JP1 ── IC1 PA2 ── DDP over I2C
+                                   (debounce)   J1/J3/J4 ↔ Host
+```
+
+| Block | Board reference | Function |
+|---|---|---|
+| Switch and input filter | S2, R9, C4 | Produces a filtered, active-low `SIGNAL` node |
+| Direct digital access | J2 `SIG` | Routes the switch level to a host GPIO |
+| Signal link | JP1 | Connects the switch node to PA2 when closed |
+| Digital input and debounce | IC1, PY32F003 | Reads PA2 as GPIO and encodes the debounced button state in the DDP response |
+| Shared I2C bus | J1, optional J3 and J4 | Connects the host to the module through SDA, SCL, VCC, and GND |
 
 ### **3.2 Operating Modes**
 
