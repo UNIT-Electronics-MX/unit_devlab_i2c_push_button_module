@@ -1,6 +1,6 @@
 ## **Description**
 
-The DevLab I2C Push Button Module (MPN **UE0168**) provides one momentary push-button input. A host can read the debounced state using the DevLab Device Protocol (DDP) over I2C or monitor the active-low `SIG` contact directly.
+The DevLab I2C Push Button Module (MPN **UE0168**) is a standalone DevLab module with one momentary push-button input. A host can read the debounced state using the DevLab Device Protocol (DDP) over I2C or monitor the active-low `SIG` contact directly.
 
 ### **Applications**
 

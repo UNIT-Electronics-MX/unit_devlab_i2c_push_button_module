@@ -6,44 +6,104 @@ With power off, connect the host to J1 through a compatible four-pin Qwiic cable
 
 ### **5.2 Arduino Library Installation**
 
-Install [DevLab_Button](https://github.com/UNIT-Electronics-MX/unit_devlab_button_library) and its dependencies, `DevLabDDP` and `DevLab_Interface`. Use the library repository for the installation files and examples. Select the host board and serial port in the Arduino IDE.
+In Arduino IDE's Library Manager, search for `DevLab_Button` and install it with `DevLabDDP` and `DevLab_Interface`. Select the host board and serial port. The [library repository](https://github.com/UNIT-Electronics-MX/unit_devlab_button_library) provides the source and examples.
 
-### **5.3 Single-Button Arduino Example** {.page-break}
+![DevLab_Button in Arduino Library Manager.](../assets/button_duino.png){width=2.8in}
 
-This example uses the host board's default `Wire` pins. For alternate pins on a supported host, pass the SDA and SCL GPIO numbers to `button.begin(sda, scl)`. Open the serial monitor at 115200 baud, then press and release S2.
+### **5.3 Host I2C Settings** {.page-break}
 
-```cpp
+The sketch uses the settings below. Match the pins to your board and wiring. For other ESP32 boards, check the variant before using GPIO 6 and 7. On AVR, use the board's fixed hardware I2C pins and keep the example at 100 kHz.
+
+| Host | I2C instance | SDA / SCL | Example clock |
+|---|---|---|---|
+| Pulsar RP2350A | `Wire1` if the installed variant assigns it to GPIO 24/25, otherwise `Wire` | GPIO 24 / 25 | 400 kHz |
+| Generic RP2040/RP2350 with Arduino-Pico's standard bus mapping | `Wire` (I2C0) | GPIO 12 / 13 | 400 kHz |
+| Pulsar ESP32-C6 | `Wire` | GPIO 6 / 7 | 400 kHz |
+| STM32duino | `Wire` | Selected board's `SDA` / `SCL` | 400 kHz |
+| AVR | `Wire` | Uno/Nano A4/A5, Mega 20/21, Leonardo 2/3 | 100 kHz |
+
+### **5.4 Single-Button Arduino Example** {.page-break}
+
+`beginRecovered()` initializes the bus with recovery and verifies the module. The sketch prints the module information after initialization. A failed read leaves the previously reported state intact.
+
+```{.cpp .compact-code}
 #include <Arduino.h>
 #include <Wire.h>
 #include <DevLab_Button.h>
 
-DevLab_Button button;
-bool ready = false;
+#if defined(ARDUINO_ARCH_RP2040) || defined(ARDUINO_ARCH_RP2350)
+  #if defined(PIN_WIRE1_SDA) && defined(PIN_WIRE1_SCL) && \
+      PIN_WIRE1_SDA == 24U && PIN_WIRE1_SCL == 25U
+    #define I2C_BUS Wire1
+    constexpr uint8_t SDA_PIN = 24;
+    constexpr uint8_t SCL_PIN = 25;
+  #elif defined(ARDUINO_UNIT_PULSAR_RP2350A) || \
+        (defined(PIN_WIRE0_SDA) && defined(PIN_WIRE0_SCL) && \
+         PIN_WIRE0_SDA == 24U && PIN_WIRE0_SCL == 25U)
+    #define I2C_BUS Wire
+    constexpr uint8_t SDA_PIN = 24;
+    constexpr uint8_t SCL_PIN = 25;
+  #else
+    #define I2C_BUS Wire
+    constexpr uint8_t SDA_PIN = 12;
+    constexpr uint8_t SCL_PIN = 13;
+  #endif
+#elif defined(ARDUINO_ARCH_ESP32)
+  #define I2C_BUS Wire
+  constexpr uint8_t SDA_PIN = 6;
+  constexpr uint8_t SCL_PIN = 7;
+#elif defined(ARDUINO_ARCH_STM32) || defined(ARDUINO_ARCH_AVR)
+  #define I2C_BUS Wire
+  constexpr uint8_t SDA_PIN = SDA;
+  constexpr uint8_t SCL_PIN = SCL;
+#else
+  #error "Use an ESP32, RP2040, RP2350, STM32, or AVR host"
+#endif
+
+#if defined(ARDUINO_ARCH_AVR)
+constexpr uint32_t I2C_FREQ = 100000UL;
+#else
+constexpr uint32_t I2C_FREQ = 400000UL;
+#endif
+
+DevLab_Button button(I2C_BUS, DevLab_Button::DEFAULT_ADDRESS, I2C_FREQ);
+bool lastPressed = false;
+bool firstSample = true;
 
 void setup() {
   Serial.begin(115200);
-  ready = button.begin();
-  Serial.println(ready ? "UE0168 ready" : "UE0168 initialization failed");
+  delay(500);
+  if (!button.beginRecovered(SDA_PIN, SCL_PIN)) {
+    Serial.println("Button module not found; check wiring, power and firmware");
+    return;
+  }
+  button.printInfo(Serial);
 }
 
 void loop() {
-  if (!ready) {
-    delay(100);
+  if (!button.isConnected()) return;
+
+  bool pressed = false;
+  if (!button.readPressed(pressed)) {
+    Serial.println("ERROR: button read failed");
+    delay(500);
     return;
   }
 
-  if (button.update()) {
-    if (button.wasPressed()) Serial.println("Pressed");
-    if (button.wasReleased()) Serial.println("Released");
-  } else {
-    Serial.println("Button read failed");
-    delay(100);
+  if (firstSample || pressed != lastPressed) {
+    Serial.println(pressed ? "Pressed" : "Released");
+    lastPressed = pressed;
+    firstSample = false;
   }
-  delay(10);
+  delay(25);
 }
 ```
 
-### **5.4 Troubleshooting** {.section-page}
+### **5.5 Upload and Serial Output** {.section-page}
+
+Open the serial monitor at 115200 baud and reset the host if needed. With the switch released at startup, the first successful sample prints `Released`. Press and release S2 to see `Pressed` followed by `Released`. The sketch waits 25 ms after a successful read and prints again only when it observes a state change.
+
+### **5.6 Troubleshooting** {.section-page}
 
 | Symptom | Check |
 |---|---|

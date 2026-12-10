@@ -88,7 +88,7 @@ done < <(
 )
 
 mkdir -p "$OUTPUT_DIR/assets"
-cp "$CHAPTER_DIR"/../assets/board-*.png "$OUTPUT_DIR/assets/"
+cp "$CHAPTER_DIR"/../assets/*.png "$OUTPUT_DIR/assets/"
 
 TEMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TEMP_DIR"' EXIT

@@ -1,20 +1,52 @@
 ## **3 Functional Overview**
 
-### **3.1 Signal Path**
+### **3.1 Functional Signal Path**
 
-S2 pulls `SIG` to ground when pressed. R9 pulls it toward `VCC` when released, and C4 filters the signal. J2 exposes this active-low node to a host GPIO. With JP1 closed, the same node feeds PA2 on IC1. The controller debounces the switch and reports its state over I2C.
+The UE0168 has three functional blocks: the S2 switch circuit, the PY32F003 controller (IC1), and the shared I2C connections. Pressing S2 closes the switch to ground. Releasing S2 lets the 10 kΩ pull-up R9 return the `SIGNAL` net toward `VCC`. The 100 nF capacitor C4 filters the node before the signal reaches either readout path.
+
+| Readout path | Signal flow |
+|---|---|
+| Direct digital | S2 → `SIGNAL` → J2 `SIG` → host GPIO input |
+| I2C | S2 → `SIGNAL` → closed JP1 → IC1 PA2 digital input → firmware debounce → DDP response on the I2C bus |
+
+### **3.2 Operating Modes**
+
+| Mode | Connections | Host observes |
+|---|---|---|
+| Direct digital | J2 `VCC`, `GND`, and `SIG` | Active-low switch level after the board's hardware filter. Apply debounce in the host if the application needs stable transitions. |
+| I2C | `VCC`, `GND`, `SDA`, and `SCL`, with JP1 closed | Debounced logical state returned by the controller. |
+
+Both modes read the same switch. Opening JP1 disconnects the switch node from PA2 while leaving the direct signal available at J2. See Section 4 for connector orientation and jumper location.
+
+### **3.3 Button State and Debounce**
+
+Firmware samples PA2 as a digital input and debounces the state. The physical signal is active-low. The protocol encodes a press as a set bit so the host can use the returned state as a Boolean.
 
 | Readout | Released | Pressed |
 |---|---|---|
-| J2 `SIG` | High | Low |
-| DDP command `0x80`, response bit 0 | 0 | 1 |
+| J2 `SIG` and IC1 PA2 with JP1 closed | High | Low |
+| DDP response byte | `0x00` | `0x01` |
+| Arduino `pressed` value after a successful read | `false` | `true` |
 
-### **3.2 I2C Communication Model**
+### **3.4 I2C Communication Model**
 
-The factory address is `0x30`. The Arduino library verifies DDP device ID `0x0110` during initialization. Command `0x80` returns one payload byte with the debounced state in bit 0 and reserved bits 7–1 set to zero. The library reports a read failure if the transaction or frame is invalid.
+The host selects the module using its 7-bit I2C address. The DDP device ID identifies the product, and the DDP command selects the operation.
 
-Use `readPressed()` for the current state. Use `update()` and then `wasPressed()` or `wasReleased()` to detect changes between successful polls. A press and release that both occur between polls can be missed.
+| Parameter | UE0168 value |
+|---|---|
+| Factory I2C address | `0x30` |
+| DDP device ID | `0x0110` |
+| Read button command | `0x80` |
+| Read button response | One byte. Bit 0 is the debounced state. Bits 7–1 are reserved and read as zero. |
 
-### **3.3 Indicators**
+An I2C scan checks for an address acknowledgment. The library's initialization also verifies the device ID before the host reads the button.
 
-`PWR1` is wired to the supply. The controller drives `USR_LED` through PB5. See the firmware for behavior associated with a particular release.
+### **3.5 Host Reads and State Changes**
+
+`readPressed(pressed)` returns whether the transaction and frame were valid. Read the `pressed` value only after a successful call. The example in Section 5 reports the initial state, then compares each successful sample with the last valid sample.
+
+The library also offers `update()`, `wasPressed()`, and `wasReleased()` for detecting transitions between successful polls. A press followed by a release between polls can be missed. Choose a polling interval appropriate for the shortest press the application needs to detect.
+
+### **3.6 Indicators**
+
+The red `PWR1` LED is connected to the supply. The orange `USR_LED` is driven by IC1 through PB5. Its behavior depends on the installed firmware.
