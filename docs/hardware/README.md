@@ -1,74 +1,70 @@
 # DevLab I2C Push Button Module Hardware
 
-## Hardware Scope
+The **UE0168** is a standalone DevLab module with one momentary push button. A host can read the active-low switch signal directly at `SIG` or read the debounced button state over I2C.
 
-This page records the available hardware files for **DevLab I2C Push Button Module**. Values not supported by a product-specific drawing or schematic remain unspecified.
+## Key Technical Specifications
 
-| Field | Value |
+| Item | UE0168 |
 |---|---|
-| MPN | UE0168 |
+| Switch | S2, momentary SPST |
+| Controller | IC1, PY32F003L24D6TR |
+| Direct output | Active-low `SIG` on J2 |
+| Digital interface | I2C with DevLab Device Protocol (DDP) |
+| Factory I2C address | `0x30` (7-bit) |
+| DDP device ID | `0x0110` |
+| Indicators | Red `PWR1` and orange controller-driven `USR_LED` |
 
-## Power Tree
+## Hardware Architecture
 
-A dedicated board-level power-tree drawing is not included in the available product-specific files.
+S2 pulls the `SIGNAL` net to ground when pressed. R9 pulls the net toward `VCC` when released. R9 (10 kΩ) and C4 (100 nF) form the input filter.
 
-## Block Diagram
+| Readout | Signal path | Released | Pressed |
+|---|---|---|---|
+| Direct digital | S2 → J2 `SIG` → host GPIO input | High | Low |
+| I2C | S2 → closed JP1 → IC1 PA2 digital input → firmware debounce → DDP command `0x80` | `0x00` | `0x01` |
 
-A dedicated functional block diagram is not included in the available product-specific files.
+Opening JP1 isolates the switch signal from PA2 while leaving `SIG` available at J2. The three I2C connector positions share the same bus.
 
-## Naming Rules
+### Power and Signal Levels
 
-- Product name: **DevLab I2C Push Button Module**.
-- Product family: **UNIT DevLab ecosystem**.
-- Existing source filenames retain their published names and revisions.
-- Generated Product Reference: `unit_product_reference_v_1_1_0_ue0168_devlab_i2c_push_button_module.pdf`.
+`VCC` feeds the controller and the red power LED. SDA and SCL each have a 10 kΩ pull-up to `VCC`. Use a common ground, check the combined pull-up resistance on a shared bus, and verify that the host inputs tolerate the module's pull-up rail. The released drawings do not specify a module-level supply range, current draw, or maximum I/O voltage.
 
-## Hardware
-
-![DevLab I2C Push Button Module top view](resources/unit_top_v_1_0_ue0168_i2c_push_butom_module_3d.png)
-
-![DevLab I2C Push Button Module bottom view](resources/unit_btm_v_1_0_ue0168_i2c_push_butom_module_3d.png)
-
-### Schematic
-
-[UE0168 Rev 1.0.0 schematic](unit_sch_v_1_0_0_ue0168_devlab_i2c_push_button_module.pdf)
+[UE0168 Rev 1.0 schematic](unit_sch_v_1_0_0_ue0168_devlab_i2c_push_button_module.pdf)
 
 ## Pinout
 
-- [English pinout](./unit_pinout_v_1_0_ue0168_i2c_push_button_module_en.pdf)
-- [Spanish pinout](./unit_pinout_v_1_0_ue0168_i2c_push_button_module_es.pdf)
+| I2C pin (J1, J3, J4) | Signal | Function |
+|---|---|---|
+| 1 | `GND` | Ground |
+| 2 | `VCC` | Module supply and pull-up rail |
+| 3 | `SDA` | I2C data |
+| 4 | `SCL` | I2C clock |
 
-Board renders show the supplied layout. Confirm electrical limits, connector
-orientation, and mechanical tolerances against product-specific drawings before
-using the board in a final assembly.
+J1 is the primary Qwiic connector. J3 and J4 are optional 4-pin, 1 mm connector positions. J2 exposes `VCC`, `GND`, and `SIG` for direct digital use. Consult the drawing for cable orientation, the JP1 location, and the service pads.
 
-## Dimensions
+[English pinout (PDF)](unit_pinout_v_1_0_ue0168_i2c_push_button_module_en.pdf) · [Spanish pinout (PDF)](unit_pinout_v_1_0_ue0168_i2c_push_button_module_es.pdf)
 
-- [Board dimensions](resources/unit_dimensions_v_1_0_ue0168_i2c_push_button_module.png)
-- [STEP model](mechanics/unit_3d_v_1_0_ue0168_i2c_push_button_module.step)
+## Board Views and Topology
 
-## Topology
+| Top | Bottom |
+|---|---|
+| ![UE0168 top view](resources/unit_top_v_1_0_ue0168_i2c_push_butom_module_3d.png) | ![UE0168 bottom view](resources/unit_btm_v_1_0_ue0168_i2c_push_butom_module_3d.png) |
 
-- [Board topology](resources/unit_topology_v_1_0_ue0168_i2c_push_button_module.png)
+[Topology with reference designators](resources/unit_topology_v_1_0_ue0168_i2c_push_button_module.png)
 
-## Pin & Connector Layout
+## Dimensions and CAD
 
-Use the product-specific pinout above for connector labels and positions. Cable orientation and mechanical tolerances require verification against the physical board.
+| Feature | Nominal dimension |
+|---|---|
+| PCB outline | 27 × 10 mm |
+| Mounting hole diameter | 3.1 mm |
+| Mounting hole center | 5 mm from the side edge and 10.8 mm from the J1 end |
+| J2 contact pitch | 2.54 mm |
 
-## Functional Description
-
-The DevLab I2C Push Button Module is an I2C push button input module in the UNIT Electronics DevLab family.
-
-## Applications
-
-- Single-button user input over I2C.
-- Control-panel and interaction prototypes.
-- I2C input integration experiments.
+[Dimension drawing](resources/unit_dimensions_v_1_0_ue0168_i2c_push_button_module.png) · [STEP](mechanics/unit_3d_v_1_0_ue0168_i2c_push_button_module.step) · [IGES](mechanics/unit_3d_v_1_0_ue0168_i2c_push_button_module.iges) · [Fusion 360](mechanics/unit_3d_v_1_0_ue0168_i2c_push_button_module.f3d)
 
 ## References
 
-- [Product Reference](../docs/hardware/unit_product_reference_v_1_1_0_ue0168_devlab_i2c_push_button_module.pdf)
 - [Product Reference source](../tools/product-reference/README.md)
-- [Electrical schematic](unit_sch_v_1_0_0_ue0168_devlab_i2c_push_button_module.pdf)
-- [English pinout](./unit_pinout_v_1_0_ue0168_i2c_push_button_module_en.pdf)
-- [Spanish pinout](./unit_pinout_v_1_0_ue0168_i2c_push_button_module_es.pdf)
+- [Arduino setup and button example](../tools/product-reference/chapters/05-board-operation.md)
+- [Arduino and MicroPython I2C diagnostics](../software/README.md)
