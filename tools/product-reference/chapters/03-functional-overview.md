@@ -37,7 +37,7 @@ The firmware debounces the PA2 input. DDP and the Arduino library report a press
 | J2 `SIG` and IC1 PA2 with JP1 closed | High | Low |
 | DDP response byte | `0x00` | `0x01` |
 
-### **3.4 I2C Communication Model** {.page-break}
+### **3.4 I2C Communication Model**
 
 The host selects the module using its 7-bit I2C address. The DDP device ID identifies the product, and the DDP command selects the operation.
 
@@ -71,7 +71,7 @@ The Arduino library handles the bus transaction. A false return from `readPresse
 
 The red `PWR1` LED is connected to the supply. The orange `USR_LED` is driven by IC1 through PB5. Its behavior depends on the installed firmware.
 
-### **3.8 Button Signal Integration** {.page-break}
+### **3.8 Button Signal Integration**
 
 The same switch appears as an active-low signal at J2 and as an active-high pressed bit in the DDP payload. Confirm the polarity at both boundaries with the switch held long enough to settle.
 
@@ -84,7 +84,7 @@ The same switch appears as an active-low signal at J2 and as an active-high pres
 
 If the application inverts the DDP value, a correct switch can look reversed. Compare the raw electrical level and the returned byte before adding application logic.
 
-#### **3.8.1 JP1 and the Two Readout Paths** {.page-break}
+#### **3.8.1 JP1 and the Two Readout Paths**
 
 JP1 connects the switch node to PA2. Opening it affects only the controller input path. J2 remains connected to S2 and the I2C connector still carries SDA and SCL.
 
@@ -96,7 +96,7 @@ JP1 connects the switch node to PA2. Opening it affects only the controller inpu
 
 If S2 changes J2 SIG but DDP always reports the same state, measure continuity across JP1 with power removed before troubleshooting firmware.
 
-#### **3.8.2 Contact Bounce and Timing** {.page-break}
+#### **3.8.2 Contact Bounce and Timing**
 
 The R9/C4 filter shapes the electrical transition. The controller then debounces its digital input. A host receives the resulting state only when it polls successfully.
 
@@ -109,7 +109,9 @@ The R9/C4 filter shapes the electrical transition. The controller then debounces
 
 Observe the press and release separately. Hardware filtering, firmware qualification, and polling all contribute to response time, so the nominal RC time constant does not predict host latency by itself.
 
-#### **3.8.3 Snapshot, Edges, and Long Presses** {.page-break}
+### **3.9 Host Event Handling**
+
+#### **3.9.1 Snapshot, Edges, and Long Presses**
 
 Use the snapshot for a held state and the edge helpers for changes between successful samples. A long-press action needs an application timer started on the press edge.
 
@@ -122,7 +124,7 @@ Use the snapshot for a held state and the edge helpers for changes between succe
 
 Set the polling rate and long-press threshold from application requirements. Test a short tap, a held press, and several repeated presses under the expected bus load.
 
-#### **3.8.4 Handling Invalid Reads** {.page-break}
+#### **3.9.2 Handling Invalid Reads**
 
 The boolean return from readPressed() reports whether a new result was obtained. Use the output state only on success. A failed read should not create a false release or repeat action.
 
@@ -136,7 +138,9 @@ The boolean return from readPressed() reports whether a new result was obtained.
 
 Log the error separately from the button state. Otherwise a serial message may appear to show a physical release even though the switch is held.
 
-#### **3.8.5 Direct and DDP Acceptance Check** {.page-break}
+### **3.10 Bench Verification**
+
+#### **3.10.1 Direct and DDP Acceptance Check**
 
 Compare the paths in a controlled sequence with JP1 closed. A scope can reveal short transitions, while held states are easier to verify with a multimeter and a serial monitor.
 
@@ -150,7 +154,7 @@ Compare the paths in a controlled sequence with JP1 closed. A scope can reveal s
 
 If a check fails, make one change at a time. Confirm wiring, electrical polarity, JP1, device identity, and application interpretation independently.
 
-#### **3.8.6 Support Capture and Handoff** {.page-break}
+#### **3.10.2 Support Capture and Handoff**
 
 Report the physical condition and the actual I2C result for the same press. Include timing information when the issue concerns missed short presses, long-press detection, or delays.
 
