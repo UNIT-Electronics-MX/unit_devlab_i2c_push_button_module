@@ -28,7 +28,7 @@ Firmware samples PA2 as a digital input and debounces the state. The physical si
 | DDP response byte | `0x00` | `0x01` |
 | Arduino `pressed` value after a successful read | `false` | `true` |
 
-### **3.4 I2C Communication Model**
+### **3.4 I2C Communication Model** {.page-break}
 
 The host selects the module using its 7-bit I2C address. The DDP device ID identifies the product, and the DDP command selects the operation.
 
@@ -47,6 +47,17 @@ An I2C scan checks for an address acknowledgment. The library's initialization a
 
 The library also offers `update()`, `wasPressed()`, and `wasReleased()` for detecting transitions between successful polls. A press followed by a release between polls can be missed. Choose a polling interval appropriate for the shortest press the application needs to detect.
 
-### **3.6 Indicators**
+### **3.6 DDP Read Sequence**
+
+| Step | Host action | Expected result |
+|---|---|---|
+| 1 | Initialize the bus and address the module | The module acknowledges its configured 7-bit address |
+| 2 | Read and validate the device identity | The library accepts device ID `0x0110` |
+| 3 | Request button state using `0x80` | The controller supplies the debounced one-byte state |
+| 4 | Validate the read and interpret bit 0 | A healthy released switch returns `0x00`. A healthy pressed switch returns `0x01` |
+
+The Arduino library handles the bus transaction. A false return from `readPressed()` means the host has no valid new state. Application code can retain the last valid sample and report the failure separately.
+
+### **3.7 Indicators**
 
 The red `PWR1` LED is connected to the supply. The orange `USR_LED` is driven by IC1 through PB5. Its behavior depends on the installed firmware.

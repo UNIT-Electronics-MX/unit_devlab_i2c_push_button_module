@@ -110,3 +110,32 @@ Open the serial monitor at 115200 baud and reset the host if needed. With the sw
 | No response at `0x30` | Check power, common ground, connector orientation, and host I2C pins. Use the repository's Arduino or MicroPython scanner to find the current address. |
 | The scanner finds an address but initialization fails | Check for another device at that address and verify that the module firmware reports DDP device ID `0x0110`. Pass the current address to the library constructor if it differs from the factory address. |
 | Initialization succeeds but the switch state stays fixed | Check JP1 continuity and compare I2C readings with the voltage at J2 `SIG` while pressing and releasing S2. |
+
+### **5.7 Direct GPIO Bring-Up** {.page-break}
+
+This procedure exercises the hardware signal path at J2. It is also useful when the host can see the module over I2C but reports a constant button state.
+
+1. With power off, connect the module and the host with the J2 connections in Section 4.4.
+2. Configure the host GPIO as an input. The UE0168 provides the signal pull-up.
+3. Apply power and read `SIG` with S2 released. Confirm the input reads HIGH.
+4. Hold S2 down and confirm the input reads LOW. Release S2 and check that the level returns high.
+5. When connecting this signal to application logic, debounce it before counting presses. A multimeter is sufficient to check steady levels. Use an oscilloscope to inspect transitions.
+
+The following code assumes `signalPin` is assigned to an available GPIO on the selected host.
+
+```cpp
+pinMode(signalPin, INPUT);
+const bool pressed = digitalRead(signalPin) == LOW;
+```
+
+### **5.8 Bench Verification Checklist** {.page-break}
+
+| Check | Expected result | Where to look if it fails |
+|---|---|---|
+| Supply and ground | `PWR1` illuminates and the expected supply is present across VCC/GND | Cable orientation, continuity, and supply setting |
+| I2C bus idle | SDA and SCL sit high between transactions | Pull-ups, shorts, and levels on both sides of a level shifter |
+| Module discovery | A scanner reports the configured address, normally `0x30` | Host pin assignment, bus instance, and address conflicts |
+| Module identification | The Arduino sketch prints the module information after initialization | Device ID, firmware compatibility, and bus errors |
+| Switch operation | Holding and releasing S2 produces one reported state change per action | JP1 continuity, direct signal level, and polling interval |
+
+If `SIG` switches normally but DDP does not track it, inspect JP1 and verify the configured address and module identity. If both paths report a fixed state, measure `SIG` relative to GND at J2 before checking firmware or changing the polling rate.
