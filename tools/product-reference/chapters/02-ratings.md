@@ -1,30 +1,46 @@
 ## **2 Ratings**
 
-### **2.1 Power and Signal Connections**
+The electrical characteristics below come from the module schematic, the PY32F003L24D6TR component datasheet, and the reviewed firmware profile. See Chapter 8 for the source references.
 
-The Rev 1.0 schematic connects the board supply and I2C pull-ups directly to `VCC`. Use a common ground and confirm that the module supply and host logic levels are compatible before applying power. Review the combined pull-up resistance when several modules share the bus.
+### **2.1 Board Supply and Signal Levels**
 
-| Item | Value or implementation |
+| Board parameter | Schematic implementation |
 |---|---|
-| SDA and SCL pull-ups | 10 kΩ each to VCC (R2 and R3) |
-| Switch bias and filtering | 10 kΩ to VCC (R9) and 100 nF to GND (C4) |
+| Supply rail | `VCC` feeds the MCU, indicators, and pull-ups. J1, J2, J3, and J4 share `VCC` and GND. |
+| SDA and SCL | R2 and R3, 10 kΩ each to `VCC` |
+| Switch bias and filter | R9, 10 kΩ to `VCC`, and C4, 100 nF to GND |
+| Direct output | J2 `SIG` is active low. S2 pulls it toward GND when pressed. |
+
+The R9/C4 network has a nominal 1 ms release-side time constant. The observed transition also depends on the input threshold and the signal load. Use a common ground and verify that the host accepts the actual voltage at `SIG`, SDA, and SCL.
+
+### **2.2 PY32F003 Controller Characteristics**
+
+| Parameter | PY32F003L24D6TR |
+|---|---|
+| Core and memory | Arm Cortex-M0+, 16 KB Flash and 2 KB SRAM |
+| Controller operating supply | 1.7 to 5.5 V for the x6 device |
+| Controller ambient operating temperature | −40 to +85 °C for the x6 device |
+| I2C peripheral | Standard-mode 100 kHz and Fast-mode 400 kHz, 7-bit addressing |
+| Application path | With JP1 closed, PA2 reads the active-low S2 switch as a GPIO input. |
+
+The supply and temperature limits above apply to the controller. The schematic, sensor or load limits, and board qualification determine the conditions for the assembled module.
+
+### **2.3 Digital Interface and Firmware Characteristics**
+
+| Parameter | Base firmware profile |
+|---|---|
 | Factory I2C address | `0x30` (7-bit) |
-| DDP device ID | `0x0110` |
-| Default bus clock requested by the Arduino library | 400 kHz |
+| Device protocol and ID | DDP 1.0, `0x0110` |
+| Firmware / reported hardware version | 1.1 / 1.0 |
+| I2C clock | 400 kHz in the reviewed build. The source also permits a 100 kHz build. |
+| Switch sampling | 5 ms nominal interval |
+| Debounce | Four matching samples after detecting a change |
+| Read S2 | `0x80`, one byte. Bit 0 is 1 while pressed. |
 
-### **2.2 Module-Level Limits**
+The DDP payload encodes a press as 1. The direct voltage at `SIG` goes low when pressed. Total reporting latency depends on the electrical edge, firmware sampling, and host polling.
 
-The released board files do not specify a module supply range, maximum I/O voltage, current draw, or validated I2C timing limits. The library clock in the table is a software setting. Confirm the electrical limits for the board revision and host before integration.
+### **2.4 Arduino Host Interface and Module Limits**
 
-### **2.3 Supply and Bus Integration** {.page-break}
+The common DevLab Arduino stack uses `DevLabDDP` for device identity, capabilities, and command encoding, and `DevLab_Interface` for the host transport over Arduino `Wire`. Use the module library when one is provided. Standalone sketches can also issue the same DDP commands through `Wire`. A host clock setting or an address acknowledgment does not qualify the board or identify the firmware. See Chapter 8 for the host libraries and the firmware revision used for the profile.
 
-| Path | Implementation | Integration check |
-|---|---|---|
-| Power | J1, J2, J3, and J4 connect to the common `VCC` and `GND` nets | Use one compatible supply or verify that the supplies can be tied together before using multiple connectors |
-| I2C idle levels | R2 and R3 pull SDA and SCL toward module `VCC` | Check the host I/O tolerance and any pull-ups already fitted on the host, shifter, or other modules |
-| Direct output | R9 pulls `SIG` toward module `VCC` and S2 pulls it to GND | Use a high-impedance GPIO input with compatible logic thresholds |
-| Input filtering | R9 and C4 give a nominal release-side RC time constant of 1 ms | Allow for threshold crossing and firmware debounce when measuring the time from a switch transition to a reported state |
-
-Two 10 kΩ pull-ups connected to the same compatible supply rail present 5 kΩ in parallel on that line. Account for all installed pull-ups when evaluating the bus. Verify actual SCL and SDA rise times at the intended bus speed if the cable or connected modules change.
-
-The RC time constant describes the circuit's nominal rise after release. The total delay observed by the host also depends on input thresholds, firmware debounce, and polling.
+The released drawing does not qualify the assembled module supply range, maximum I/O voltage, current consumption, or ambient range. Calculate the parallel pull-ups for shared-bus use and check SDA/SCL rise time with the final wiring.

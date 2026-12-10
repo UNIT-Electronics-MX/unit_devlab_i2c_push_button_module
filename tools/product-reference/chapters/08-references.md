@@ -14,3 +14,7 @@
 | I2C diagnostics | [Arduino and MicroPython examples](https://github.com/UNIT-Electronics-MX/unit_devlab_i2c_push_button_module/tree/main/software/examples/i2c) |
 | Arduino library | [DevLab_Button](https://github.com/UNIT-Electronics-MX/unit_devlab_button_library) |
 | Controller firmware | [Firmware repository listed by the product project](https://github.com/UNIT-Electronics-Labs/unit_firmware_i2c_push_button_module) |
+| Shared protocol and Arduino host library | [DevLabDDP](https://github.com/UNIT-Electronics-MX/unit_devlab_ddp_library) |
+| PY32F003L24D6 component reference | [Puya part page and datasheet](https://www.puyasemi.com/gongye/3581.html) |
+| Arduino transport library | [DevLab_Interface](https://github.com/UNIT-Electronics-MX/unit_devlab_interface_library) |
+| Base firmware reviewed for Chapter 2 | [`a3c1efd`](https://github.com/UNIT-Electronics-Labs/unit_firmware_i2c_push_button_module/tree/a3c1efdf1585fc3c11c22578090bb18d63f44a47) |
