@@ -1,23 +1,26 @@
 ## **4 Connectors & Pinouts**
 
-The released V1.0 pinout for the UE0168 Push Button Module shows the top and
-bottom board views. Check the view and connector orientation before wiring.
+### **4.1 Released Pinout**
 
-### **4.1 Released Pinout** {.section-page}
+![UE0168 V1.0 English pinout showing both sides of the board.](../assets/board-pinout.png){width=5.6in}
 
-![UE0168 Push Button Module pinout, top and bottom views.](../../../hardware/resources/unit_pinout_v_1_0_ue0168_i2c_push_button_module_en.png){width=5.8in}
+### **4.2 I2C Connector Positions** {.page-break}
 
-**Figure 4.1 — UE0168 pinout, English version.** The Spanish version is linked
-in Section 8.
+J1 is the primary Qwiic connector. J3 and J4 are optional four-pin, 1 mm JST positions on the same bus. The schematic gives the following numbering for all three positions. Use the drawing to orient the cable.
 
-### **4.2 Connection Groups** {.page-break}
-
-| Group | Labels in the released drawing | Purpose |
+| Pin | Signal | Function |
 |---|---|---|
-| Qwiic I2C connector | `GND`, `VCC`, `SDA`, `SCL` | Power and I2C bus connections |
-| Direct contacts | `VCC`, `GND`, `SIG` | Power and direct signal access |
-| Service pads | `TX`, `RX`, `RST` | Pads identified in the drawing; consult the hardware design before use |
+| 1 | GND | Ground reference |
+| 2 | VCC | Module supply and bus pull-up rail |
+| 3 | SDA | I2C data |
+| 4 | SCL | I2C clock |
 
-The drawing also marks two optional 4-pin, 1 mm JST connector positions. Its
-solder-link note says opening the marked pad disables the I2C `SIG` signal.
-The pinout does not establish electrical limits or connector part numbers.
+### **4.3 Direct Signal and Service Pads**
+
+| Group | Signals | Use |
+|---|---|---|
+| J2 | `VCC`, `GND`, `SIG` | Supply, ground, and active-low switch signal |
+| JP1 (marked I2C) | `SIG` to PA2 | Opening JP1 isolates the switch signal from the I2C controller while J2 still exposes `SIG` |
+| TP1–TP9 | `RST`, `SDA`, `SCL`, `TX`, `RX`, `VCC`, `GND` | Service and test access. See the schematic and topology for individual locations |
+
+Configure the host pin connected to `SIG` as an input and match its voltage tolerance to the board pull-up rail.

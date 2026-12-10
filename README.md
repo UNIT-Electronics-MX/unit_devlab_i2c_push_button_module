@@ -11,10 +11,9 @@ The DevLab I2C Push Button Module is an I2C push button input module in the UNIT
 
 ### Quick Setup
 
-[<img src="https://img.shields.io/badge/Product%20Wiki-blue?style=for-the-badge" alt="Product Wiki">]()
+[<img src="https://img.shields.io/badge/Hardware%20Guide-blue?style=for-the-badge" alt="Hardware Guide">](hardware/README.md)
 [<img src="https://img.shields.io/badge/Datasheet-green?style=for-the-badge" alt="Datasheet">](docs/hardware/unit_product_reference_v_1_1_0_ue0168_devlab_i2c_push_button_module.pdf)
-[<img src="https://img.shields.io/badge/Buy%20Now-orange?style=for-the-badge" alt="Buy Now">]()
-[<img src="https://img.shields.io/badge/Getting%20Started-purple?style=for-the-badge" alt="Getting Started">]()
+[<img src="https://img.shields.io/badge/Getting%20Started-purple?style=for-the-badge" alt="Getting Started">](tools/product-reference/chapters/05-board-operation.md)
 
 </div>
 
@@ -25,7 +24,7 @@ The DevLab I2C Push Button Module is an I2C push button input module in the UNIT
 | Product | DevLab I2C Push Button Module |
 | MPN | UE0168 |
 | Interface | I2C |
-| Available visuals | Product-specific top and bottom board views |
+| Button outputs | Active-low `SIG` and debounced DDP state over I2C |
 | Factory I2C Address | `0x30` (7-bit) |
 | DDP Device ID | `0x0110` |
 

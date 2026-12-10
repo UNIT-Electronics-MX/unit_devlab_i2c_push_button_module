@@ -1,19 +1,16 @@
 ## **6 Mechanical Information**
 
-The supplied board views identify the component and underside layouts of the UE0168 I2C Push Button Module.
-Use the labeled drawings for fit checks; do not infer dimensions by scaling a render.
+### **6.1 Board Dimensions**
 
-### **6.1 Top View** {.section-page}
+| Feature | Nominal dimension |
+|---|---|
+| PCB outline | 27 × 10 mm |
+| Mounting hole diameter | 3.1 mm |
+| Hole center | 5 mm from the side edge and 10.8 mm from the J1 end |
+| J2 contact pitch | 2.54 mm |
 
-![UE0168 I2C Push Button Module top view.](../../../hardware/resources/unit_top_v_1_0_ue0168_i2c_push_butom_module_3d.png){width=5.4in}
+![UE0168 V1.0 drawing showing the PCB outline, mounting hole, and contact pitch.](../assets/board-dimensions.png){width=6in}
 
-### **6.2 Bottom View** {.section-page}
+### **6.2 Integration Clearances**
 
-![UE0168 I2C Push Button Module bottom view.](../../../hardware/resources/unit_btm_v_1_0_ue0168_i2c_push_butom_module_3d.png){width=5.4in}
-
-### **6.3 Board Dimensions** {.section-page}
-
-![UE0168 I2C Push Button Module dimension drawing.](../../../hardware/resources/unit_dimensions_v_1_0_ue0168_i2c_push_button_module.png){width=6.5in}
-
-Use the dimensions printed on the supplied drawing. PCB thickness, component heights,
-connector clearance, and manufacturing tolerances require separate verification.
+Allow room for switch travel, cable insertion at J1, and any optional connectors fitted on the underside. See the STEP model in Section 8 for enclosure layout. Confirm PCB thickness, component heights, and tolerances for the actual assembly.

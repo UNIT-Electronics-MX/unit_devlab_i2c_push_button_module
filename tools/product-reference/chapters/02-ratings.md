@@ -1,11 +1,17 @@
 ## **2 Ratings**
 
-The selected UE0168 source package does not establish a complete set of electrical ratings in this reference. Do not use values from another DevLab module as substitutes.
+### **2.1 Power and Signal Connections**
 
-### **2.1 Electrical Limits** {.section-page}
+The Rev 1.0 schematic connects the board supply and I2C pull-ups directly to `VCC`. Use a common ground and confirm that the module supply and host logic levels are compatible before applying power. Review the combined pull-up resistance when several modules share the bus.
 
-Supply range, I/O voltage limits, and current consumption require confirmation from the product-specific schematic and component data before integration.
+| Item | Value or implementation |
+|---|---|
+| SDA and SCL pull-ups | 10 kΩ each to VCC (R2 and R3) |
+| Switch bias and filtering | 10 kΩ to VCC (R9) and 100 nF to GND (C4) |
+| Factory I2C address | `0x30` (7-bit) |
+| DDP device ID | `0x0110` |
+| Default bus clock requested by the Arduino library | 400 kHz |
 
-### **2.2 Interface Characteristics**
+### **2.2 Module-Level Limits**
 
-Confirm the I2C address, bus speed, pull-up arrangement, and connector orientation with the released UE0168 pinout or firmware documentation. An I2C scan only identifies responding addresses; it does not verify the device protocol.
+The released board files do not specify a module supply range, maximum I/O voltage, current draw, or validated I2C timing limits. The library clock in the table is a software setting. Confirm the electrical limits for the board revision and host before integration.

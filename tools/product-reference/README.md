@@ -1,15 +1,13 @@
 # DevLab I2C Push Button Module product reference source
 
-MPN: **UE0168**
+This manual covers the UE0168 Push Button Module. The chapters in `chapters/` follow the order in `book.yml`.
 
-The chapters in `chapters/` are assembled in the order specified by `book.yml`. They use the product-specific resources under `hardware/`.
-
-Run from the repository root:
+Build the manual with Pandoc and a supported PDF renderer (WeasyPrint or Chrome/Chromium):
 
 ```bash
 ./tools/product-reference/build.sh
 ```
 
-The script writes Markdown, DOCX, HTML, and PDF files named `unit_product_reference_v_1_1_0_ue0168_devlab_i2c_push_button_module.*` under `build/product-reference/` by default. Pass a directory path as the first argument to change the output location.
+The script writes Markdown, DOCX, HTML, and PDF to `build/product-reference/`. Pass an output directory as the first argument to build elsewhere. Keep the generated Markdown next to its `assets/` directory.
 
-A product-specific schematic was not present in the selected source package.
+The manual uses resized copies of the UE0168 [board views, pinout, topology, and dimensions](../../hardware/resources/) and a rendered copy of its [Rev 1.0 schematic](../../hardware/unit_sch_v_1_0_0_ue0168_devlab_i2c_push_button_module.pdf). The [hardware directory](../../hardware/README.md) links to the original drawings and CAD model. The [DevLab_Button library](https://github.com/UNIT-Electronics-MX/unit_devlab_button_library) documents the DDP command and Arduino API.

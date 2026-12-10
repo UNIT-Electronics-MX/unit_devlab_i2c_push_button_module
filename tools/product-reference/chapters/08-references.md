@@ -10,6 +10,7 @@
 | Board dimensions | [Dimension drawing](https://github.com/UNIT-Electronics-MX/unit_devlab_i2c_push_button_module/blob/main/hardware/resources/unit_dimensions_v_1_0_ue0168_i2c_push_button_module.png) |
 | Board topology | [Topology drawing](https://github.com/UNIT-Electronics-MX/unit_devlab_i2c_push_button_module/blob/main/hardware/resources/unit_topology_v_1_0_ue0168_i2c_push_button_module.png) |
 | CAD model | [STEP](https://github.com/UNIT-Electronics-MX/unit_devlab_i2c_push_button_module/blob/main/hardware/mechanics/unit_3d_v_1_0_ue0168_i2c_push_button_module.step) |
-
-The released pinout documents the visible labels and connector orientation.
-It does not by itself establish supply limits, bus timing, or mating part numbers.
+| Schematic Rev 1.0 | [PDF](https://github.com/UNIT-Electronics-MX/unit_devlab_i2c_push_button_module/blob/main/hardware/unit_sch_v_1_0_0_ue0168_devlab_i2c_push_button_module.pdf) |
+| I2C diagnostics | [Arduino and MicroPython examples](https://github.com/UNIT-Electronics-MX/unit_devlab_i2c_push_button_module/tree/main/software/examples/i2c) |
+| Arduino library | [DevLab_Button](https://github.com/UNIT-Electronics-MX/unit_devlab_button_library) |
+| Controller firmware | [Firmware repository listed by the product project](https://github.com/UNIT-Electronics-Labs/unit_firmware_i2c_push_button_module) |

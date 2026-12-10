@@ -1,17 +1,22 @@
 ## **1 The Board**
 
-### **1.1 Board Identification** {.section-page}
+### **1.1 Board Identification**
 
 | Item | Identification |
 |---|---|
 | Product | DevLab I2C Push Button Module |
-| Manufacturer Part Number (MPN) | UE0168 |
-| Function | Push button input |
+| MPN | UE0168 |
+| Schematic revision | 1.0 |
+| I2C controller (IC1) | PY32F003L24D6TR |
+| User input (S2) | Momentary SPST push button |
+| Indicators | Red `PWR1` and orange `USR_LED` |
 
-### **1.2 Board Views** {.section-page}
+### **1.2 Board Layout and Reference Designators** {.section-page}
 
-The following views come from the selected UE0168 source package. They show component placement and board orientation; use a dimensioned drawing for mechanical tolerances.
+![UE0168 top and bottom topology with connector and test-point designators.](../assets/board-topology.png){width=6.5in}
 
-![DevLab I2C Push Button Module top view.](../../../hardware/resources/unit_top_v_1_0_ue0168_i2c_push_butom_module_3d.png){width=4.5in}
+### **1.3 Board Views** {.section-page}
 
-![DevLab I2C Push Button Module bottom view.](../../../hardware/resources/unit_btm_v_1_0_ue0168_i2c_push_butom_module_3d.png){width=4.5in}
+![UE0168 top view showing the button and I2C connector.](../assets/board-top.png){width=4.5in}
+
+![UE0168 bottom view showing the optional connector positions.](../assets/board-bottom.png){width=4.5in}

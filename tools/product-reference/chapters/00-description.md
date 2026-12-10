@@ -1,12 +1,15 @@
 ## **Description**
 
-The DevLab I2C Push Button Module (MPN **UE0168**) is an I2C push button input module in the UNIT Electronics DevLab family. The product-specific board views and any released drawings are collected under `hardware/`.
+The DevLab I2C Push Button Module (MPN **UE0168**) provides one momentary push-button input. A host can read the debounced state using the DevLab Device Protocol (DDP) over I2C or monitor the active-low `SIG` contact directly.
 
 ### **Applications**
 
-- Push button input in an I2C-based prototype.
-- Evaluation of the module with a compatible host controller.
+- Buttons for menus, controls, and interactive prototypes.
+- Remote button input on a shared I2C bus.
+- Direct digital input for a host GPIO.
 
-### **Available Documentation**
+### **Hardware Features**
 
-A product-specific schematic was not present in the selected source package. See Chapter 8 for the available source files. Confirm the electrical interface against the product-specific pinout or schematic before connecting the board.
+- One SPST momentary switch, a red power indicator, and an orange controller-driven user LED.
+- A four-pin Qwiic connector, two optional I2C extension positions, and three direct signal contacts.
+- A 27 × 10 mm PCB with a 3.1 mm mounting hole.
