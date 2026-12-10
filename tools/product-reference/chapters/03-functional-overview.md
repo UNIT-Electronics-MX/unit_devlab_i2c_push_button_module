@@ -2,7 +2,7 @@
 
 ### **3.1 Functional Block Diagram**
 
-The UE0168 has three functional blocks: the S2 switch circuit, the PY32F003 controller (IC1), and the shared I2C connections. Pressing S2 closes the switch to ground. Releasing S2 lets the 10 kΩ pull-up R9 return the `SIGNAL` net toward `VCC`. The 100 nF capacitor C4 filters the node before the signal reaches either readout path.
+Pressing S2 pulls `SIGNAL` to ground. Releasing it lets R9 pull the node toward `VCC`. C4 filters the signal shared by J2 and the controller.
 
 ```text
 S2 + R9/C4 ── SIGNAL ──┬── J2 SIG ────────────── Host GPIO
@@ -26,17 +26,16 @@ S2 + R9/C4 ── SIGNAL ──┬── J2 SIG ──────────�
 | Direct digital | J2 `VCC`, `GND`, and `SIG` | Active-low switch level after the board's hardware filter. Apply debounce in the host if the application needs stable transitions. |
 | I2C | `VCC`, `GND`, `SDA`, and `SCL`, with JP1 closed | Debounced logical state returned by the controller. |
 
-Both modes read the same switch. Opening JP1 disconnects the switch node from PA2 while leaving the direct signal available at J2. See Section 4 for connector orientation and jumper location.
+Opening JP1 isolates PA2 while J2 still exposes the switch signal. Section 4 shows the link location and connector orientation.
 
 ### **3.3 Button State and Debounce**
 
-Firmware samples PA2 as a digital input and debounces the state. The physical signal is active-low. The protocol encodes a press as a set bit so the host can use the returned state as a Boolean.
+The firmware debounces the PA2 input. DDP and the Arduino library report a pressed state when the debounced bit is set.
 
 | Readout | Released | Pressed |
 |---|---|---|
 | J2 `SIG` and IC1 PA2 with JP1 closed | High | Low |
 | DDP response byte | `0x00` | `0x01` |
-| Arduino `pressed` value after a successful read | `false` | `true` |
 
 ### **3.4 I2C Communication Model** {.page-break}
 
