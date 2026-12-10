@@ -39,6 +39,7 @@ The DevLab I2C Push Button Module is an I2C push button input module in the UNIT
 - [Schematic diagram](hardware/unit_sch_v_1_0_0_ue0168_devlab_i2c_push_button_module.pdf)
 - [Hardware files and board views](hardware/README.md)
 - [Product reference source](tools/product-reference/README.md)
+- [Button signal path and DDP operation](tools/product-reference/chapters/03-functional-overview.md)
 - [Generic I2C scanner examples](software/README.md)
 - [Controller firmware repository](https://github.com/UNIT-Electronics-Labs/unit_firmware_i2c_push_button_module)
 - [Arduino support library](https://github.com/UNIT-Electronics-MX/unit_devlab_button_library)
