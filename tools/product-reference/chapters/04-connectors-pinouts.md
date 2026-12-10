@@ -2,7 +2,7 @@
 
 ### **4.1 Released Pinout**
 
-![UE0168 V1.0 English pinout showing both sides of the board.](../assets/board-pinout.png){width=5.6in}
+![UE0168 V1.0 English pinout showing both sides of the board.](../assets/board-pinout.png){width=5.4in}
 
 ### **4.2 I2C Connector Positions** {.page-break}
 

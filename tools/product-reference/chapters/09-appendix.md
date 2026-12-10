@@ -2,7 +2,7 @@
 
 ### **9.1 UE0168 Schematic** {.section-page}
 
-![UE0168 Rev 1.0 schematic showing the controller, push button, I2C connectors, and test points.](../assets/board-schematic.png){width=6.5in}
+![UE0168 Rev 1.0 schematic showing the controller, push button, I2C connectors, and test points.](../assets/board-schematic.png){width=6.2in}
 
 See Section 8 for the original vector PDF.
 

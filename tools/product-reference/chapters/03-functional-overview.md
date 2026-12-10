@@ -71,3 +71,96 @@ The Arduino library handles the bus transaction. A false return from `readPresse
 ### **3.7 Indicators**
 
 The red `PWR1` LED is connected to the supply. The orange `USR_LED` is driven by IC1 through PB5. Its behavior depends on the installed firmware.
+
+### **3.8 Button Signal Integration** {.page-break}
+
+The same switch appears as an active-low signal at J2 and as an active-high pressed bit in the DDP payload. Confirm the polarity at both boundaries with the switch held long enough to settle.
+
+| Observation point | Released | Pressed | Setup |
+| --- | --- | --- | --- |
+| S2 signal node | High | Low | Reference the measurement to board GND. |
+| J2 SIG | High | Low | Use a host input or a high-impedance probe. |
+| PA2 | High | Low | Close JP1 for the controller to observe S2. |
+| DDP bit 0 | 0 | 1 | Read command 0x80 after verifying the module identity. |
+
+If the application inverts the DDP value, a correct switch can look reversed. Compare the raw electrical level and the returned byte before adding application logic.
+
+#### **3.8.1 JP1 and the Two Readout Paths** {.page-break}
+
+JP1 connects the switch node to PA2. Opening it affects only the controller input path. J2 remains connected to S2 and the I2C connector still carries SDA and SCL.
+
+| Configuration | Direct SIG | I2C implication |
+| --- | --- | --- |
+| JP1 closed | Available | The firmware can read the switch at PA2. |
+| JP1 open | Available | A scan may succeed even though PA2 is isolated from the switch. |
+| Using both readouts | Common ground and compatible host input | Compare held states before comparing transient timing. |
+
+If S2 changes J2 SIG but DDP always reports the same state, measure continuity across JP1 with power removed before troubleshooting firmware.
+
+#### **3.8.2 Contact Bounce and Timing** {.page-break}
+
+The R9/C4 filter shapes the electrical transition. The controller then debounces its digital input. A host receives the resulting state only when it polls successfully.
+
+| Stage | Observation | What to measure |
+| --- | --- | --- |
+| Mechanical contact | S2 opens or closes | Use a repeatable press or release. |
+| J2 after the RC network | An active-low transition with a filtered edge | Capture SIG relative to module GND. |
+| Controller debounce | The firmware decides when the state is stable | Compare a held switch with the module state. |
+| Host polling | The next valid read reports the available state | Measure the interval between successful reads. |
+
+Observe the press and release separately. Hardware filtering, firmware qualification, and polling all contribute to response time, so the nominal RC time constant does not predict host latency by itself.
+
+#### **3.8.3 Snapshot, Edges, and Long Presses** {.page-break}
+
+Use the snapshot for a held state and the edge helpers for changes between successful samples. A long-press action needs an application timer started on the press edge.
+
+| Sample sequence | Snapshot | Edge or application action |
+| --- | --- | --- |
+| Released → pressed | Pressed | Press edge. Start an optional timer. |
+| Pressed → pressed | Pressed | No new edge. Keep timing the hold. |
+| Pressed → released | Released | Release edge. Clear the timer. |
+| Released → released between short taps | Released | A tap between polls may not be observed. |
+
+Set the polling rate and long-press threshold from application requirements. Test a short tap, a held press, and several repeated presses under the expected bus load.
+
+#### **3.8.4 Handling Invalid Reads** {.page-break}
+
+The boolean return from readPressed() reports whether a new result was obtained. Use the output state only on success. A failed read should not create a false release or repeat action.
+
+| Event | Application handling |
+| --- | --- |
+| Valid initial sample | Set the baseline, then decide whether to report it as an event. |
+| Valid changed sample | Compare to the last accepted state. |
+| Invalid sample | Report the communication problem and retain the last known state for diagnosis. |
+| Read stream recovers | Choose whether to resume edge detection or establish a fresh baseline. |
+| Repeated failures | Use a bounded retry or defined idle policy. |
+
+Log the error separately from the button state. Otherwise a serial message may appear to show a physical release even though the switch is held.
+
+#### **3.8.5 Direct and DDP Acceptance Check** {.page-break}
+
+Compare the paths in a controlled sequence with JP1 closed. A scope can reveal short transitions, while held states are easier to verify with a multimeter and a serial monitor.
+
+| Step | Stimulus | Expected result |
+| --- | --- | --- |
+| 1 | Power the verified setup with S2 released. | J2 high and DDP 0x00. |
+| 2 | Hold S2 pressed. | J2 low and DDP 0x01. |
+| 3 | Release S2. | Both readings return to their released states. |
+| 4 | Repeat a short tap and a long hold. | Record observed differences due to qualification and polling. |
+| 5 | Isolate JP1 only if the application requires direct-only access. | J2 still follows S2; presence on the bus may persist. |
+
+If a check fails, make one change at a time. Confirm wiring, electrical polarity, JP1, device identity, and application interpretation independently.
+
+#### **3.8.6 Support Capture and Handoff** {.page-break}
+
+Report the physical condition and the actual I2C result for the same press. Include timing information when the issue concerns missed short presses, long-press detection, or delays.
+
+| Record | What to include |
+| --- | --- |
+| Module and host | UE0168 revision, host board, bus pins and speed. |
+| Electrical path | Supply level, common ground, JP1 position and SIG measurement. |
+| DDP path | Configured address, observed identity, returned byte and success status. |
+| Input sequence | Short tap, held press, release, or repeated presses with timestamps. |
+| Host policy | Polling interval, edge handling, retry behavior and long-press threshold. |
+
+Compare against Section 5 before changing the board or driver. Shared bus wiring, identity, and switch behavior can be verified independently.

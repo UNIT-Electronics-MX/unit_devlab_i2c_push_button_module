@@ -9,7 +9,7 @@
 | Hole center | 5 mm from the side edge and 10.8 mm from the J1 end |
 | J2 contact pitch | 2.54 mm |
 
-![UE0168 V1.0 drawing showing the PCB outline, mounting hole, and contact pitch.](../assets/board-dimensions.png){width=6in}
+![UE0168 V1.0 drawing showing the PCB outline, mounting hole, and contact pitch.](../assets/board-dimensions.png){width=6.2in}
 
 ### **6.2 Integration Clearances**
 

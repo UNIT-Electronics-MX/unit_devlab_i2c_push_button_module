@@ -4,13 +4,13 @@
 
 With power off, connect the host to J1 through a compatible four-pin Qwiic cable or wire `GND`, `VCC`, `SDA`, and `SCL` using Section 4. Use a host with supported Arduino I2C pins and verify the supply and logic levels before applying power. Keep JP1 closed for I2C button reads.
 
-![UE0168 Push Button Module connected to a DevLab host through the four-pin Qwiic cable at J1.](../assets/connect.png){width=6.5in}
+![UE0168 Push Button Module connected to a DevLab host through the four-pin Qwiic cable at J1.](../assets/connect.png){width=5.8in}
 
 ### **5.2 Arduino Library Installation**
 
 In Arduino IDE's Library Manager, search for `DevLab_Button` and install it with `DevLabDDP` and `DevLab_Interface`. Select the host board and serial port. The [library repository](https://github.com/UNIT-Electronics-MX/unit_devlab_button_library) provides the source and examples.
 
-![DevLab_Button in Arduino Library Manager.](../assets/button_duino.png){width=2.8in}
+![DevLab_Button in Arduino Library Manager.](../assets/button_duino.png){width=2.6in}
 
 ### **5.3 Host I2C Settings** {.page-break}
 
