@@ -1,4 +1,4 @@
-## **4 Connectors & Pinouts**
+## **4 Connectors and Pinouts**
 
 ### **4.1 Released Pinout**
 

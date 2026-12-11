@@ -167,3 +167,16 @@ Report the physical condition and the actual I2C result for the same press. Incl
 | Host policy | Polling interval, edge handling, retry behavior and long-press threshold. |
 
 Compare against Section 5 before changing the board or driver. Shared bus wiring, identity, and switch behavior can be verified independently.
+
+### **3.11 End-to-End Press and Release Timing**
+
+Measure the direct contact, the timing of successful DDP reads, and the resulting host events in the same run. The delay observed by the application can include contact settling, module processing, the wait for a host poll, and any host-side confirmation interval.
+
+| Test | What to Compare | Expected Host Behavior |
+| --- | --- | --- |
+| Single press and release | Contact transitions, first changed DDP state, and emitted events | One press and one release for a gesture within the supported duration range. |
+| Brief press near the intended minimum duration | Whether the DDP snapshot reports the press at different poll phases | The gesture is reliably captured at the chosen poll interval. |
+| Button held during startup | First valid state and subsequent release | The application follows its explicit policy for a button already held at startup. |
+| Failed read during a hold | Last valid pressed state and first valid state after recovery | A failed read does not generate a release or an additional press. |
+
+If a press appears late, measure the interval between the contact change and the first changed DDP read, then measure the interval from that read to the host event. This separates acquisition and polling effects from host processing.
