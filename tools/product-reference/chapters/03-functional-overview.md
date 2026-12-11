@@ -67,6 +67,8 @@ The library also offers `update()`, `wasPressed()`, and `wasReleased()` for dete
 
 The Arduino library handles the bus transaction. A false return from `readPressed()` means the host has no valid new state. Application code can retain the last valid sample and report the failure separately.
 
+The documented firmware profile also accepts `0x40` for the same one-byte snapshot as `0x80`. It samples the input every 5 ms and requires four consecutive equal samples to register a stable change. In a command status response, bit 4 can carry the button state and the low nibble carries the result code. Use `response & 0x0F` for the result code and bit 0 of the separate snapshot for the debounced state.
+
 ### **3.7 Indicators**
 
 The red `PWR1` LED is connected to the supply. The orange `USR_LED` is driven by IC1 through PB5. Its behavior depends on the installed firmware.
