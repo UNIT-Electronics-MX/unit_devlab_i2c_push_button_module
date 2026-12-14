@@ -52,7 +52,7 @@ An I2C scan checks for an address acknowledgment. The library's initialization a
 
 ### **3.5 Host Reads and State Changes**
 
-`readPressed(pressed)` returns whether the transaction and frame were valid. Read the `pressed` value only after a successful call. The example in Section 5 reports the initial state, then compares each successful sample with the last valid sample.
+`readPressed(pressed)` returns whether the transaction and frame were valid. Read the `pressed` value only after a successful call. The first valid sample establishes the baseline for later transitions.
 
 The library also offers `update()`, `wasPressed()`, and `wasReleased()` for detecting transitions between successful polls. A press followed by a release between polls can be missed. Choose a polling interval appropriate for the shortest press the application needs to detect.
 
@@ -109,13 +109,13 @@ The R9/C4 filter shapes the electrical transition. The controller then debounces
 | Controller debounce | The firmware decides when the state is stable | Compare a held switch with the module state. |
 | Host polling | The next valid read reports the available state | Measure the interval between successful reads. |
 
-Observe the press and release separately. Hardware filtering, firmware qualification, and polling all contribute to response time, so the nominal RC time constant does not predict host latency by itself.
+Press and release can have different response times. Hardware filtering, firmware debounce and polling contribute to the total delay.
 
 ### **3.9 Host Event Handling**
 
 #### **3.9.1 Snapshot, Edges, and Long Presses**
 
-Use the snapshot for a held state and the edge helpers for changes between successful samples. A long-press action needs an application timer started on the press edge.
+A snapshot represents the held state. Edge information describes changes between successful samples.
 
 | Sample sequence | Snapshot | Edge or application action |
 | --- | --- | --- |
@@ -124,7 +124,7 @@ Use the snapshot for a held state and the edge helpers for changes between succe
 | Pressed → released | Released | Release edge. Clear the timer. |
 | Released → released between short taps | Released | A tap between polls may not be observed. |
 
-Set the polling rate and long-press threshold from application requirements. Test a short tap, a held press, and several repeated presses under the expected bus load.
+The intended minimum press duration determines the polling rate. A separate timer distinguishes a long press from a short tap.
 
 #### **3.9.2 Handling Invalid Reads**
 
@@ -138,13 +138,13 @@ The boolean return from readPressed() reports whether a new result was obtained.
 | Read stream recovers | Choose whether to resume edge detection or establish a fresh baseline. |
 | Repeated failures | Use a bounded retry or defined idle policy. |
 
-Log the error separately from the button state. Otherwise a serial message may appear to show a physical release even though the switch is held.
+A communication error leaves the last valid state unchanged.
 
 ### **3.10 Bench Verification**
 
 #### **3.10.1 Direct and DDP Acceptance Check**
 
-Compare the paths in a controlled sequence with JP1 closed. A scope can reveal short transitions, while held states are easier to verify with a multimeter and a serial monitor.
+The comparison uses the same stimulus for both paths with JP1 closed.
 
 | Step | Stimulus | Expected result |
 | --- | --- | --- |
@@ -154,11 +154,11 @@ Compare the paths in a controlled sequence with JP1 closed. A scope can reveal s
 | 4 | Repeat a short tap and a long hold. | Record observed differences due to qualification and polling. |
 | 5 | Isolate JP1 only if the application requires direct-only access. | J2 still follows S2; presence on the bus may persist. |
 
-If a check fails, make one change at a time. Confirm wiring, electrical polarity, JP1, device identity, and application interpretation independently.
+Separate checks of the supply, signal path and DDP identity help isolate a fault.
 
-#### **3.10.2 Support Capture and Handoff**
+#### **3.10.2 Diagnostic Measurements**
 
-Report the physical condition and the actual I2C result for the same press. Include timing information when the issue concerns missed short presses, long-press detection, or delays.
+Each measurement pairs the physical switch state with the corresponding digital result. Timing data helps distinguish short presses from polling delays.
 
 | Record | What to include |
 | --- | --- |
@@ -168,11 +168,11 @@ Report the physical condition and the actual I2C result for the same press. Incl
 | Input sequence | Short tap, held press, release, or repeated presses with timestamps. |
 | Host policy | Polling interval, edge handling, retry behavior and long-press threshold. |
 
-Compare against Section 5 before changing the board or driver. Shared bus wiring, identity, and switch behavior can be verified independently.
+Chapter 5 describes the expected response during normal operation.
 
 ### **3.11 End-to-End Press and Release Timing**
 
-Measure the direct contact, the timing of successful DDP reads, and the resulting host events in the same run. The delay observed by the application can include contact settling, module processing, the wait for a host poll, and any host-side confirmation interval.
+A common time reference links contact transitions, successful DDP reads and host events. The delay observed by the application can include contact settling, module processing, the wait for a host poll, and any host-side confirmation interval.
 
 | Test | What to Compare | Expected Host Behavior |
 | --- | --- | --- |

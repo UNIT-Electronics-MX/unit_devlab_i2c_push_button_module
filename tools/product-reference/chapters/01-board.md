@@ -30,4 +30,4 @@
 
 ![UE0168 bottom view showing the optional connector positions.](../assets/board-bottom.png){width=4.25in}
 
-Use the top view to identify S2, the primary connector, and the solder link. Use the underside view before installing connectors or positioning the board against an enclosure. Disconnect power before soldering JP1 or fitting a connector. Support the PCB during cable insertion and switch operation.
+S2 and the primary connector occupy the top side. The optional connectors require clearance below the board. The supply remains disconnected during soldering.

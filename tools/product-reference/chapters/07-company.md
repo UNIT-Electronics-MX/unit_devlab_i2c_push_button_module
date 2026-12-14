@@ -6,6 +6,3 @@
 | Board ecosystem | DevLab |
 | Website | [UNIT Electronics](https://uelectronics.com/) |
 | Address | Salvador 19, Cuauhtémoc, 06000 Mexico City, CDMX, Mexico |
-
-The product repository and controlled technical references are listed in the
-next chapter.

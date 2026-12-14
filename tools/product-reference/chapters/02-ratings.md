@@ -1,7 +1,5 @@
 ## **2 Ratings**
 
-The electrical characteristics below come from the module schematic, the PY32F003L24D6TR component datasheet, and the reviewed firmware profile. See Chapter 8 for the source references.
-
 ### **2.1 Board Supply and Signal Levels**
 
 | Board parameter | Schematic implementation |
@@ -39,8 +37,8 @@ The supply and temperature limits above apply to the controller. The schematic, 
 
 The DDP payload encodes a press as 1. The direct voltage at `SIG` goes low when pressed. Total reporting latency depends on the electrical edge, firmware sampling, and host polling.
 
-### **2.4 Arduino Host Interface and Module Limits**
+### **2.4 Host Interface and Module Limits**
 
-The common DevLab Arduino stack uses `DevLabDDP` for device identity, capabilities, and command encoding, and `DevLab_Interface` for the host transport over Arduino `Wire`. Use the module library when one is provided. Standalone sketches can also issue the same DDP commands through `Wire`. A host clock setting or an address acknowledgment does not qualify the board or identify the firmware. See Chapter 8 for the host libraries and the firmware revision used for the profile.
+The host identifies the module through its DDP Device ID. An address acknowledgment confirms that a device responded on the bus.
 
-The released drawing does not qualify the assembled module supply range, maximum I/O voltage, current consumption, or ambient range. Calculate the parallel pull-ups for shared-bus use and check SDA/SCL rise time with the final wiring.
+Parallel pull-ups reduce the effective bus resistance. Final wiring and capacitance determine the SDA and SCL rise times.

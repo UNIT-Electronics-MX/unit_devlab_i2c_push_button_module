@@ -1,6 +1,6 @@
 ## **4 Connectors and Pinouts**
 
-### **4.1 Released Pinout**
+### **4.1 Board Pinout**
 
 ![UE0168 V1.0 English pinout showing both sides of the board.](../assets/board-pinout.png){width=5.4in}
 
@@ -41,4 +41,4 @@ J3 and J4 are optional solder positions electrically connected to the same bus a
 
 ### **4.6 Service Pads**
 
-Use the topology for pad locations and the schematic to confirm the signal before probing. TP1 is the reset test point. TP2 and TP3 provide SDA and SCL access. TP8 and TP9 expose VCC and GND. The schematic also identifies the TX and RX test pads.
+The topology identifies pad locations. The schematic identifies their electrical connections.
